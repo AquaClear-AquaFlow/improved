@@ -82,11 +82,11 @@ body.presenting{overflow:hidden}
   <div class="viewer-head"><div><span class="viewer-label">AQUACLEAR / 3D MODEL</span> &nbsp; <span class="live">MODEL VIEWER</span></div>
    <div class="viewer-tools">
     <button class="tool active" data-camera="iso">Isometric</button><button class="tool" data-camera="front">Front</button><button class="tool" data-camera="side">Side</button><button class="tool" data-camera="top">Top</button>
-    <button class="tool" id="flow-toggle">Flow guide: on</button><a class="tool" href="./aquaclear-model.glb" download style="text-decoration:none">Download GLB ↓</a><button class="tool" id="present-btn">Presentation mode ⛶</button>
+    <label class="tool" for="glb-upload" style="display:inline-block;cursor:pointer">Load GLB file</label><input id="glb-upload" type="file" accept=".glb,model/gltf-binary" style="display:none"><button class="tool" id="flow-toggle">Flow guide: on</button><a class="tool" href="./aquaclear-model.glb" download style="text-decoration:none">Download GLB ↓</a><button class="tool" id="present-btn">Presentation mode ⛶</button>
    </div>
   </div>
   <div class="viewer-grid">
-   <div id="viewer"><div id="tooltip"></div><div class="viewer-hint">Drag to rotate · Scroll/pinch to zoom · Right-drag to pan · Click a component to inspect</div></div>
+   <div id="viewer"><div id="tooltip"></div><div class="viewer-hint">Drag to rotate · Scroll/pinch to zoom · Right-drag to pan · Click a component to inspect</div><div id="model-status" style="position:absolute;top:12px;left:12px;max-width:min(75%,420px);background:#ffffffed;border:1px solid #dce8e9;border-radius:8px;padding:8px 10px;font-size:11px;color:#395564;z-index:3">Loading aquaclear-model.glb…</div></div>
    <aside class="inspector">
     <div class="inspector-label">Guided walkthrough</div><h3 id="stage-title">Complete AQUACLEAR system</h3>
     <p id="stage-desc">Select a stage to learn about its role in the proposed system. The original GLB geometry remains unchanged.</p>
@@ -309,13 +309,36 @@ function buildComponentList(){
   [...box.children].forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q));
  },{once:true});
 }
-function loadFail(err){
- console.error(err);
- document.getElementById('stage-title').textContent='3D model not found';
- document.getElementById('stage-desc').textContent='The website loaded, but the GLB model could not be found.';
- document.getElementById('stage-note').textContent='Make sure index.html and aquaclear-model.glb are in the same repository folder, and that the GLB filename is exactly aquaclear-model.glb.';
+function setModelStatus(message, isError=false){
+ const el=document.getElementById('model-status');
+ if(el){el.textContent=message;el.style.color=isError?'#a12d2d':'#395564';}
 }
-loader.load('./aquaclear-model.glb',install,undefined,loadFail);
+function loadFail(err){
+ console.error('AQUACLEAR GLB load error:',err);
+ setModelStatus('Automatic loading failed. Use “Load GLB file” and choose aquaclear-model.glb.',true);
+ document.getElementById('stage-title').textContent='3D model not loaded';
+ document.getElementById('stage-desc').textContent='The website is open, but the browser could not load the 3D model automatically.';
+ document.getElementById('stage-note').textContent='Use the “Load GLB file” button above and select the GLB file from your computer. For GitHub Pages, check that both files are in the same folder and that the filename is exactly aquaclear-model.glb.';
+}
+loader.load(new URL('aquaclear-model.glb', window.location.href).href,
+ gltf=>{install(gltf);setModelStatus('3D model loaded successfully.');},
+ progress=>{
+  if(progress.total) setModelStatus('Loading 3D model… '+Math.round(progress.loaded/progress.total*100)+'%');
+  else setModelStatus('Loading 3D model…');
+ },loadFail);
+document.getElementById('glb-upload').addEventListener('change',event=>{
+ const file=event.target.files && event.target.files[0];
+ if(!file)return;
+ const localUrl=URL.createObjectURL(file);
+ setModelStatus('Loading selected file…');
+ loader.load(localUrl,gltf=>{
+  install(gltf);setModelStatus('Selected GLB loaded successfully.');
+  URL.revokeObjectURL(localUrl);
+ },undefined,error=>{
+  console.error(error);setModelStatus('That file could not be read as a GLB. Please choose the original .glb file.',true);
+  URL.revokeObjectURL(localUrl);
+ });
+});
 
 document.querySelectorAll('.stage-btn').forEach(b=>b.addEventListener('click',()=>setStage(Number(b.dataset.stage))));
 document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>setCamera(b.dataset.camera)));
