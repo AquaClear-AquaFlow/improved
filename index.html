@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b3d">
+<title>AQUACLEAR | Interactive Prototype</title>
+<style>
+:root{--navy:#102b3d;--navy2:#183e53;--blue:#1889b9;--cyan:#75c8d9;--paper:#f4f8f8;--muted:#607581;--line:#dce7e9;--white:#fff;--green:#4b8c68;--shadow:0 16px 45px rgba(16,43,61,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--navy);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{max-width:1440px;margin:auto;padding:13px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.11em}.brandmark{width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,var(--blue),var(--navy));display:grid;place-items:center;color:#fff;font-size:17px}
+.navlinks{display:flex;gap:22px;align-items:center}.navlinks a{font-size:13px;font-weight:650;color:#506875;text-decoration:none}.navlinks a:hover{color:var(--blue)}
+.hero{background:radial-gradient(ellipse at 80% 15%,#d5edf0 0,transparent 36%),linear-gradient(120deg,#f7fbfb,#eaf3f4);padding:60px 26px 46px}
+.hero-inner{max-width:1388px;margin:auto;display:grid;grid-template-columns:1.02fr .98fr;gap:44px;align-items:center}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--blue);text-transform:uppercase}
+h1{font-size:clamp(38px,5.4vw,70px);line-height:1.02;letter-spacing:-.055em;margin:15px 0 18px;max-width:690px}
+.hero p{max-width:590px;color:#526d7a;font-size:16px;line-height:1.75}
+.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:25px}
+.btn{border:0;border-radius:10px;padding:12px 17px;background:var(--navy);color:#fff;font-weight:750;font-size:13px;box-shadow:0 7px 18px rgba(16,43,61,.12)}
+.btn:hover{background:var(--blue);transform:translateY(-1px)}.btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--line);box-shadow:none}.btn.ghost{background:#e8f3f5;color:var(--navy);box-shadow:none}
+.hero-card{background:#fff;border:1px solid #e1ebed;border-radius:22px;padding:18px;box-shadow:var(--shadow);transform:rotate(1deg)}
+.hero-card-top{display:flex;justify-content:space-between;align-items:center;padding:3px 4px 13px;font-size:11px;font-weight:800;letter-spacing:.12em;color:#6b828c}
+.hero-mini{height:210px;border-radius:14px;background:linear-gradient(135deg,#e8f2f3,#f7faf9);display:grid;place-items:center;overflow:hidden}
+.flowline{display:flex;align-items:center;gap:8px;width:92%;justify-content:space-between}.flow-node{width:53px;height:53px;border-radius:15px;background:#fff;border:1px solid #d7e6e8;display:grid;place-items:center;font-size:22px;box-shadow:0 5px 12px #183e5310}.flow-arrow{color:var(--blue);font-weight:900;animation:pulse 1.4s infinite}@keyframes pulse{50%{opacity:.25;transform:translateX(3px)}}
+.hero-card-foot{display:flex;justify-content:space-between;padding:13px 4px 0;font-size:11px;color:#6c818b}
+.section{max-width:1440px;margin:auto;padding:62px 26px}.section-head{display:flex;justify-content:space-between;gap:25px;align-items:end;margin-bottom:22px}.kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);font-weight:850}.section h2{font-size:clamp(27px,3.4vw,42px);letter-spacing:-.04em;margin:8px 0 0}.section-intro{max-width:500px;color:var(--muted);line-height:1.65;font-size:13px}
+.viewer-shell{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.viewer-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 17px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.viewer-label{font-size:12px;font-weight:850;letter-spacing:.1em}.live{font-size:10px;color:var(--green);font-weight:800;letter-spacing:.1em}.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#51a779;margin-right:7px}
+.viewer-tools{display:flex;gap:7px;flex-wrap:wrap}.tool{border:1px solid var(--line);background:#fff;color:#395564;border-radius:8px;padding:8px 10px;font-size:11px;font-weight:750}.tool:hover,.tool.active{background:#e9f5f7;border-color:#9bcbd4;color:#116b8d}
+.viewer-grid{display:grid;grid-template-columns:minmax(0,1fr) 285px;min-height:550px}
+#viewer{position:relative;min-height:550px;background:radial-gradient(ellipse at 48% 43%,#f9fcfc,#e8f1f3);overflow:hidden}
+#viewer canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.viewer-hint{position:absolute;left:15px;bottom:13px;background:#ffffffd9;border:1px solid #dce8e9;border-radius:8px;padding:8px 10px;font-size:10px;color:#617985;pointer-events:none}
+#tooltip{position:absolute;display:none;pointer-events:none;background:var(--navy);color:#fff;padding:7px 9px;border-radius:7px;font-size:11px;z-index:5;max-width:220px}
+.inspector{border-left:1px solid var(--line);padding:18px;background:#fbfdfd;display:flex;flex-direction:column;gap:12px}
+.inspector-label{font-size:10px;letter-spacing:.16em;font-weight:850;color:var(--blue);text-transform:uppercase}
+.inspector h3{font-size:18px;line-height:1.2;margin:0}.inspector p{font-size:12px;line-height:1.65;color:var(--muted);margin:0}
+.inspector-box{padding:12px;background:#eef5f6;border-radius:10px;font-size:11px;line-height:1.55;color:#4e6875}
+.stage-list{display:grid;gap:7px}.stage-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;text-align:left;display:flex;gap:10px;align-items:center;color:var(--navy)}
+.stage-btn:hover,.stage-btn.active{border-color:#8fc6d1;background:#edf8f9}.stage-num{width:25px;height:25px;flex:0 0 25px;border-radius:8px;background:#e5f1f3;display:grid;place-items:center;font-size:11px;font-weight:850;color:#14799b}.stage-btn strong{font-size:11px;display:block}.stage-btn small{font-size:10px;color:#70838b;display:block;margin-top:2px}
+.process{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:24px}
+.process-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px;min-height:145px;position:relative}
+.process-card .num{font-size:10px;font-weight:900;color:var(--blue);letter-spacing:.14em}.process-card h3{font-size:15px;margin:12px 0 7px}.process-card p{font-size:11px;line-height:1.55;color:var(--muted);margin:0}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.info-card{padding:21px;background:#fff;border:1px solid var(--line);border-radius:15px}.info-icon{width:37px;height:37px;border-radius:11px;background:#eaf5f6;display:grid;place-items:center;font-size:18px}.info-card h3{font-size:15px;margin:14px 0 7px}.info-card p{font-size:12px;line-height:1.65;color:var(--muted);margin:0}
+.research{background:var(--navy);color:#fff;border-radius:20px;padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}.research .kicker{color:#83d2e0}.research h2{font-size:30px;letter-spacing:-.04em;margin:9px 0}.research p{color:#c1d1d8;font-size:13px;line-height:1.7}.research-points{display:grid;grid-template-columns:1fr 1fr;gap:10px}.research-point{padding:13px;background:#ffffff0d;border:1px solid #ffffff1c;border-radius:11px;font-size:11px;color:#d7e4e9}
+details{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin:8px 0}summary{font-size:12px;font-weight:800;cursor:pointer}details p{font-size:12px;color:var(--muted);line-height:1.65;margin:10px 0 0}
+footer{padding:27px 26px;background:#0b2231;color:#d4e2e7}.foot-inner{max-width:1388px;margin:auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:11px}
+#presentation{position:fixed;inset:0;z-index:50;background:#eaf1f3;display:none}#presentation.open{display:block}#pres-viewer{width:100%;height:100%;min-height:100vh}#pres-viewer canvas{width:100%;height:100%}.pres-close{position:absolute;top:15px;right:15px;z-index:55}
+#component-search{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:11px;outline:none}
+.component-results{max-height:130px;overflow:auto;display:grid;gap:4px}.component-item{border:0;background:#f0f6f7;text-align:left;padding:7px 9px;border-radius:6px;font-size:10px;color:#49616d}
+@media(max-width:980px){.hero-inner{grid-template-columns:1fr}.hero-card{max-width:620px}.viewer-grid{grid-template-columns:1fr}.inspector{border-left:0;border-top:1px solid var(--line)}.process{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.nav{padding:12px 16px}.navlinks{gap:11px}.navlinks a{font-size:11px}.navlinks a:nth-child(2){display:none}.hero{padding:42px 17px 35px}.section{padding:45px 17px}.section-head{display:block}.section-intro{margin-top:10px}.viewer-grid{min-height:0}#viewer{min-height:390px}.process{grid-template-columns:1fr 1fr}.info-grid{grid-template-columns:1fr}.research{grid-template-columns:1fr;padding:23px}.research-points{grid-template-columns:1fr 1fr}.viewer-head{align-items:flex-start}.viewer-tools{width:100%}}
+body.presenting{overflow:hidden}
+</style>
+</head>
+<body>
+<div class="topbar"><nav class="nav">
+  <a href="#" class="brand" style="text-decoration:none;color:inherit"><span class="brandmark">A</span><span>AQUACLEAR</span></a>
+  <div class="navlinks"><a href="#explore">3D Prototype</a><a href="#process">Process</a><a href="#research">Research</a><a href="#faq">FAQ</a></div>
+</nav></div>
+<section class="hero">
+ <div class="hero-inner">
+  <div><div class="eyebrow">Integrated water treatment & reuse concept</div>
+   <h1>One connected system. Five stages.</h1>
+   <p>Explore the AQUACLEAR concept through an interactive 3D model and a guided walkthrough of its proposed water pathway—from seawater intake to potential agricultural reuse.</p>
+   <div class="hero-actions"><a class="btn" href="#explore" style="text-decoration:none">Explore the 3D model ↗</a><a class="btn secondary" href="#process" style="text-decoration:none">View the process</a></div>
+  </div>
+  <div class="hero-card"><div class="hero-card-top"><span>THE AQUACLEAR FLOW</span><span>01 / 05</span></div>
+   <div class="hero-mini"><div class="flowline"><div class="flow-node">🌊</div><span class="flow-arrow">→</span><div class="flow-node">◫</div><span class="flow-arrow">→</span><div class="flow-node">🐟</div><span class="flow-arrow">→</span><div class="flow-node">◫</div><span class="flow-arrow">→</span><div class="flow-node">🌱</div></div></div>
+   <div class="hero-card-foot"><span>SEAWATER INLET</span><span>FARM FIELD</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="explore">
+ <div class="section-head"><div><div class="kicker">01 / Interactive model</div><h2>Explore the prototype</h2></div><p class="section-intro">Rotate, zoom, inspect individual components, or use the stage controls to focus the camera on different parts of the original 3D model.</p></div>
+ <div class="viewer-shell">
+  <div class="viewer-head"><div><span class="viewer-label">AQUACLEAR / 3D MODEL</span> &nbsp; <span class="live">MODEL VIEWER</span></div>
+   <div class="viewer-tools">
+    <button class="tool active" data-camera="iso">Isometric</button><button class="tool" data-camera="front">Front</button><button class="tool" data-camera="side">Side</button><button class="tool" data-camera="top">Top</button>
+    <button class="tool" id="flow-toggle">Flow guide: on</button><a class="tool" href="./aquaclear-model.glb" download style="text-decoration:none">Download GLB ↓</a><button class="tool" id="present-btn">Presentation mode ⛶</button>
+   </div>
+  </div>
+  <div class="viewer-grid">
+   <div id="viewer"><div id="tooltip"></div><div class="viewer-hint">Drag to rotate · Scroll/pinch to zoom · Right-drag to pan · Click a component to inspect</div></div>
+   <aside class="inspector">
+    <div class="inspector-label">Guided walkthrough</div><h3 id="stage-title">Complete AQUACLEAR system</h3>
+    <p id="stage-desc">Select a stage to learn about its role in the proposed system. The original GLB geometry remains unchanged.</p>
+    <div class="inspector-box" id="stage-note">Use the five stage buttons below or click a component in the 3D model.</div>
+    <div class="stage-list">
+     <button class="stage-btn" data-stage="1"><span class="stage-num">01</span><span><strong>Seawater source</strong><small>Intake and transfer</small></span></button>
+     <button class="stage-btn" data-stage="2"><span class="stage-num">02</span><span><strong>Combined filtration</strong><small>Natural filter media</small></span></button>
+     <button class="stage-btn" data-stage="3"><span class="stage-num">03</span><span><strong>Fish-holding pond</strong><small>Pond and aeration</small></span></button>
+     <button class="stage-btn" data-stage="4"><span class="stage-num">04</span><span><strong>Wastewater filtration</strong><small>Secondary treatment</small></span></button>
+     <button class="stage-btn" data-stage="5"><span class="stage-num">05</span><span><strong>Farm field</strong><small>Irrigation distribution</small></span></button>
+    </div>
+    <div class="inspector-label" style="margin-top:3px">Find a model component</div>
+    <input id="component-search" type="search" placeholder="Search component names…">
+    <div class="component-results" id="component-results"></div>
+    <button class="tool" id="reset-view">Reset full model view</button>
+   </aside>
+  </div>
+ </div>
+ <div class="process" id="process">
+  <article class="process-card"><div class="num">STAGE 01</div><h3>Seawater source</h3><p>Water is collected and directed toward the primary filtration chamber.</p></article>
+  <article class="process-card"><div class="num">STAGE 02</div><h3>Combined filtration</h3><p>The proposed chamber contains the combined Moringa seed and kuhol shell filter media.</p></article>
+  <article class="process-card"><div class="num">STAGE 03</div><h3>Fish-holding pond</h3><p>The pond includes fish-holding and aeration elements in the concept model.</p></article>
+  <article class="process-card"><div class="num">STAGE 04</div><h3>Wastewater filtration</h3><p>A secondary treatment step is proposed before water is considered for reuse.</p></article>
+  <article class="process-card"><div class="num">STAGE 05</div><h3>Farm field</h3><p>The final stage represents irrigation distribution to the agricultural plot.</p></article>
+ </div>
+</section>
+
+<section class="section" id="features">
+ <div class="section-head"><div><div class="kicker">02 / Model tools</div><h2>Explore it your way</h2></div><p class="section-intro">The viewer adds navigation and learning tools around the model without editing its original geometry or components.</p></div>
+ <div class="info-grid">
+  <article class="info-card"><div class="info-icon">↻</div><h3>Free 3D navigation</h3><p>Rotate, zoom, and pan around the complete model on desktop or mobile.</p></article>
+  <article class="info-card"><div class="info-icon">⌖</div><h3>Component inspector</h3><p>Click a visible part or search its object name to identify it in the original GLB.</p></article>
+  <article class="info-card"><div class="info-icon">◉</div><h3>Camera presets</h3><p>Switch between isometric, front, side, and top camera views.</p></article>
+  <article class="info-card"><div class="info-icon">→</div><h3>Guided stages</h3><p>Choose one of the five process stages to focus the view and read its explanation.</p></article>
+  <article class="info-card"><div class="info-icon">⛶</div><h3>Presentation mode</h3><p>Expand the 3D model to the screen for classroom or defense presentations.</p></article>
+  <article class="info-card"><div class="info-icon">⇩</div><h3>Original model file</h3><p>Download the same GLB model used by this viewer.</p></article>
+ </div>
+</section>
+
+<section class="section" id="research">
+ <div class="research">
+  <div><div class="kicker">03 / Research context</div><h2>From concept to testing</h2><p>AQUACLEAR presents a proposed sequence for water collection, filtration, fish holding, further treatment, and potential irrigation reuse. Each treatment step must be evaluated through actual water-quality measurements before making claims about suitability.</p></div>
+  <div class="research-points">
+   <div class="research-point">01 &nbsp; Characterize source water</div>
+   <div class="research-point">02 &nbsp; Evaluate filter performance</div>
+   <div class="research-point">03 &nbsp; Monitor pond conditions</div>
+   <div class="research-point">04 &nbsp; Test treated wastewater</div>
+   <div class="research-point">05 &nbsp; Assess irrigation suitability</div>
+   <div class="research-point">06 &nbsp; Record results and limitations</div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="faq">
+ <div class="section-head"><div><div class="kicker">04 / Visitor guide</div><h2>Frequently asked questions</h2></div></div>
+ <details><summary>Can the 3D model be rotated on a phone?</summary><p>Yes. Use one finger to rotate and pinch with two fingers to zoom. On a computer, drag to rotate and use the scroll wheel to zoom.</p></details>
+ <details><summary>Does the model prove the water is safe for fish or crops?</summary><p>No. It is a conceptual prototype. Water quality must be tested against relevant fish-holding and irrigation requirements before use.</p></details>
+ <details><summary>Does the website change the original 3D model?</summary><p>No. The website loads the GLB file as supplied. Camera controls, highlighting, and presentation mode are viewer features only.</p></details>
+ <details><summary>Why does the model need a separate GLB file?</summary><p>The HTML contains the website and viewer. The GLB contains the 3D geometry and materials. Both files must be uploaded together to the same repository folder.</p></details>
+</section>
+
+<footer><div class="foot-inner"><span><b>AQUACLEAR</b> · Interactive research prototype</span><span>Concept visualization · Not a certified treatment design</span></div></footer>
+
+<div id="presentation"><button class="btn pres-close" id="close-present">Close presentation ✕</button><div id="pres-viewer"></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const host=document.getElementById('viewer');
+const tooltip=document.getElementById('tooltip');
+const statusMessage=(msg)=>console.log('[AQUACLEAR]',msg);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf1f3);
+const camera=new THREE.PerspectiveCamera(42,1,.01,5000);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;
+host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.075;controls.screenSpacePanning=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x84969d,2.0));
+const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(-10,16,12);key.castShadow=true;scene.add(key);
+const fill=new THREE.DirectionalLight(0xffffff,.75);fill.position.set(10,7,-10);scene.add(fill);
+const grid=new THREE.GridHelper(36,36,0xc7d7dc,0xe0e9eb);grid.position.y=-.04;scene.add(grid);
+const loader=new GLTFLoader(),raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+let modelRoot=null,rawScene=null,allMeshes=[],stageGroups={},selectedStage=0,selectedObject=null,flowOn=true;
+let defaultTarget=new THREE.Vector3(),defaultPosition=new THREE.Vector3(),baseMaterials=new Map();
+const stageInfo={
+1:{title:'Seawater source',desc:'The source stage represents seawater collection and transfer toward the first filtration chamber.',note:'Explore the source container, water surface, intake pump, and connecting pipe.'},
+2:{title:'Combined filtration',desc:'The primary filtration chamber contains the proposed combined Moringa seed and kuhol shell media.',note:'The media arrangement is part of the proposed concept. Its actual treatment performance must be measured experimentally.'},
+3:{title:'Fish-holding pond',desc:'The pond stage represents a holding area with fish and aeration elements.',note:'Fish-holding suitability depends on species-specific water quality, dissolved oxygen, stocking density, and holding conditions.'},
+4:{title:'Wastewater filtration',desc:'The secondary chamber represents further treatment of water leaving the pond.',note:'The output must be tested for irrigation suitability. Do not assume filtration alone makes wastewater safe for crops.'},
+5:{title:'Farm field',desc:'The final stage represents a farm plot with an irrigation distribution arrangement.',note:'Reuse should only be considered when measured water quality meets the needs of the selected crop, soil, and irrigation method.'}
+};
+function stageIndex(name=''){
+ const n=name.toLowerCase();
+ if(n.includes('stage 1')||n.includes('seawater')||n.includes('source tank')||n.includes('intake'))return 1;
+ if(n.includes('stage 2')||n.includes('filter media')||n.includes('filtration chamber')||n.includes('moringa')||n.includes('kuhol')||n.includes('filter rim'))return 2;
+ if(n.includes('stage 3')||n.includes('pond')||n.includes('fish')||n.includes('aeration'))return 3;
+ if(n.includes('stage 4')||n.includes('wastewater')||n.includes('secondary treatment')||n.includes('reuse pump')||n.includes('irrigation quality'))return 4;
+ if(n.includes('stage 5')||n.includes('crop')||n.includes('farm')||n.includes('drip irrigation')||n.includes('irrigation manifold'))return 5;
+ return 0;
+}
+function findStageRoots(){
+ stageGroups={1:[],2:[],3:[],4:[],5:[]};
+ rawScene.traverse(o=>{
+  const n=o.name||'';
+  const m=n.match(/STAGE\s*([1-5])/i);
+  if(m)stageGroups[Number(m[1])].push(o);
+ });
+}
+function getDescendantMeshes(obj){
+ const found=[];obj.traverse(n=>{if(n.isMesh)found.push(n)});return found;
+}
+function getStageObjects(n){
+ let roots=stageGroups[n]||[];
+ if(roots.length)return roots.flatMap(getDescendantMeshes);
+ return allMeshes.filter(m=>stageIndex(m.name)===n);
+}
+function boundsOf(objects){
+ const b=new THREE.Box3();
+ objects.forEach(o=>b.expandByObject(o));
+ return b;
+}
+function frameBounds(b,view='iso'){
+ if(b.isEmpty())return;
+ const center=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3());
+ const max=Math.max(size.x,size.y,size.z,.5),d=max*1.65;
+ controls.target.copy(center);
+ if(view==='front')camera.position.set(center.x,center.y+d*.2,center.z+d*2.7);
+ else if(view==='side')camera.position.set(center.x+d*2.7,center.y+d*.2,center.z);
+ else if(view==='top')camera.position.set(center.x,center.y+d*2.8,center.z+.001);
+ else camera.position.set(center.x+d*1.05,center.y+d*.85,center.z+d*1.25);
+ camera.near=Math.max(max/1500,.001);camera.far=max*100;camera.updateProjectionMatrix();
+ controls.minDistance=max*.08;controls.maxDistance=max*12;controls.update();
+}
+function clearHighlight(){
+ baseMaterials.forEach((v,m)=>{
+  if(v.emissive && m.emissive)m.emissive.copy(v.emissive);
+  m.emissiveIntensity=v.emissiveIntensity;
+ });
+}
+function highlightMeshes(objects){
+ clearHighlight();
+ const chosen=new Set(objects);
+ chosen.forEach(o=>{
+  const mats=Array.isArray(o.material)?o.material:[o.material];
+  mats.forEach(m=>{if(m.emissive){m.emissive.set(0x167fa5);m.emissiveIntensity=.48;}});
+ });
+}
+function setStage(n){
+ selectedStage=n;selectedObject=null;
+ document.querySelectorAll('.stage-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.stage)===n));
+ if(n===0){
+  clearHighlight();
+  document.getElementById('stage-title').textContent='Complete AQUACLEAR system';
+  document.getElementById('stage-desc').textContent='Select a stage to learn about its role in the proposed system. The original GLB geometry remains unchanged.';
+  document.getElementById('stage-note').textContent='Use the five stage buttons below or click a component in the 3D model.';
+  frameBounds(new THREE.Box3().setFromObject(modelRoot),'iso');
+ }else{
+  const info=stageInfo[n];document.getElementById('stage-title').textContent=info.title;
+  document.getElementById('stage-desc').textContent=info.desc;document.getElementById('stage-note').textContent=info.note;
+  const objs=getStageObjects(n);const b=boundsOf(objs);
+  highlightMeshes(objs);
+  if(!b.isEmpty())frameBounds(b,'iso');
+ }
+}
+function focusObject(obj){
+ selectedObject=obj;highlightMeshes([obj]);
+ const n=obj.name||'Model component',s=stageIndex(n);
+ document.getElementById('stage-title').textContent=n.replace(/^\d+_/,'').replaceAll('_',' ');
+ document.getElementById('stage-desc').textContent='Selected component from the original AQUACLEAR 3D model.';
+ document.getElementById('stage-note').textContent=s?stageInfo[s].note:'This component is included in the uploaded GLB model.';
+ if(s){selectedStage=s;document.querySelectorAll('.stage-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.stage)===s));}
+ const b=new THREE.Box3().setFromObject(obj);frameBounds(b,'iso');
+}
+function setCamera(view){
+ document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('active',b.dataset.camera===view));
+ if(modelRoot)frameBounds(selectedStage?boundsOf(getStageObjects(selectedStage)):new THREE.Box3().setFromObject(modelRoot),view);
+}
+function install(gltf){
+ if(modelRoot)scene.remove(modelRoot);
+ rawScene=gltf.scene;
+ modelRoot=new THREE.Group();
+ // Convert the uploaded model's Z-up coordinates to Three.js Y-up without editing the GLB.
+ modelRoot.rotation.x=-Math.PI/2;
+ modelRoot.add(rawScene);scene.add(modelRoot);
+ allMeshes=[];baseMaterials.clear();
+ rawScene.traverse(o=>{
+  if(o.isMesh){
+   allMeshes.push(o);o.castShadow=true;o.receiveShadow=true;
+   o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();
+   const mats=Array.isArray(o.material)?o.material:[o.material];
+   mats.forEach(m=>baseMaterials.set(m,{emissive:m.emissive?m.emissive.clone():null,emissiveIntensity:m.emissiveIntensity||0}));
+  }
+ });
+ findStageRoots();
+ frameBounds(new THREE.Box3().setFromObject(modelRoot),'iso');
+ defaultTarget.copy(controls.target);defaultPosition.copy(camera.position);
+ buildComponentList();
+ document.getElementById('stage-title').textContent='Complete AQUACLEAR system';
+ document.getElementById('stage-desc').textContent='The original five-stage GLB model is loaded. Drag to explore or select a stage.';
+ document.getElementById('stage-note').textContent='The model geometry and components are loaded directly from the supplied GLB file.';
+ statusMessage('GLB model loaded');
+}
+function buildComponentList(){
+ const names=[...new Set(allMeshes.map(m=>m.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const box=document.getElementById('component-results');
+ box.innerHTML='';
+ names.slice(0,180).forEach(name=>{
+  const btn=document.createElement('button');btn.className='component-item';btn.textContent=name.replace(/^\d+_/,'').replaceAll('_',' ');
+  btn.addEventListener('click',()=>{
+   const obj=allMeshes.find(m=>m.name===name);if(obj)focusObject(obj);
+  });box.appendChild(btn);
+ });
+ document.getElementById('component-search').addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase();
+  [...box.children].forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q));
+ },{once:true});
+}
+function loadFail(err){
+ console.error(err);
+ document.getElementById('stage-title').textContent='3D model not found';
+ document.getElementById('stage-desc').textContent='The website loaded, but the GLB model could not be found.';
+ document.getElementById('stage-note').textContent='Make sure index.html and aquaclear-model.glb are in the same repository folder, and that the GLB filename is exactly aquaclear-model.glb.';
+}
+loader.load('./aquaclear-model.glb',install,undefined,loadFail);
+
+document.querySelectorAll('.stage-btn').forEach(b=>b.addEventListener('click',()=>setStage(Number(b.dataset.stage))));
+document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>setCamera(b.dataset.camera)));
+document.getElementById('reset-view').addEventListener('click',()=>setStage(0));
+document.getElementById('flow-toggle').addEventListener('click',e=>{
+ flowOn=!flowOn;e.currentTarget.textContent='Flow guide: '+(flowOn?'on':'off');
+ document.querySelectorAll('.flow-arrow').forEach(a=>a.style.animationPlayState=flowOn?'running':'paused');
+});
+document.getElementById('component-search').addEventListener('input',e=>{
+ const q=e.target.value.toLowerCase();
+ document.querySelectorAll('.component-item').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q));
+});
+const pres=document.getElementById('presentation');
+document.getElementById('present-btn').addEventListener('click',()=>{
+ pres.classList.add('open');document.body.classList.add('presenting');
+ const pv=document.getElementById('pres-viewer');pv.appendChild(renderer.domElement);
+ setTimeout(()=>{resizeRenderer(pv);},80);
+});
+function closePresentation(){
+ pres.classList.remove('open');document.body.classList.remove('presenting');
+ host.appendChild(renderer.domElement);setTimeout(()=>resizeRenderer(host),80);
+}
+document.getElementById('close-present').addEventListener('click',closePresentation);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pres.classList.contains('open'))closePresentation();});
+function resizeRenderer(el){
+ const w=el.clientWidth,h=el.clientHeight;
+ camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);
+}
+function onPointerMove(e){
+ const rect=renderer.domElement.getBoundingClientRect();
+ pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+ pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);
+ const hits=modelRoot?raycaster.intersectObject(modelRoot,true):[];
+ if(hits.length){
+  const o=hits[0].object;tooltip.style.display='block';
+  tooltip.textContent=(o.name||'Model component').replace(/^\d+_/,'').replaceAll('_',' ');
+  tooltip.style.left=(e.clientX-rect.left+12)+'px';tooltip.style.top=(e.clientY-rect.top+12)+'px';
+ }else tooltip.style.display='none';
+}
+renderer.domElement.addEventListener('pointermove',onPointerMove);
+renderer.domElement.addEventListener('click',()=>{
+ raycaster.setFromCamera(pointer,camera);
+ const hits=modelRoot?raycaster.intersectObject(modelRoot,true):[];
+ if(hits.length)focusObject(hits[0].object);
+});
+function resize(){const active=pres.classList.contains('open')?document.getElementById('pres-viewer'):host;resizeRenderer(active);}
+window.addEventListener('resize',resize);setTimeout(resize,100);
+(function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);})();
+</script>
+</body>
+</html>
